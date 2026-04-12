@@ -1,10 +1,17 @@
 import { useMemo, useState } from "react"
+import {
+  downloadLeadsExport,
+  downloadLeadsTemplate,
+  importLeadsCsv,
+} from "@/api/leads"
 import { useDebounce } from "@/hooks/useDebounce"
+import { useToast } from "@/hooks/use-toast"
 import { useLeadsPageData } from "@/pages/leads/leads.page.data"
 import { LeadsToolbar } from "@/pages/leads/LeadsToolbar"
 import { LeadsTableSection } from "@/pages/leads/LeadsTableSection"
 
 export default function LeadsPage() {
+  const { toast } = useToast()
   const [search, setSearch] = useState("")
   const [source, setSource] = useState("")
   const [status, setStatus] = useState("")
@@ -12,6 +19,8 @@ export default function LeadsPage() {
   const [followUp, setFollowUp] = useState("")
   const [sort, setSort] = useState("date_desc")
   const [page, setPage] = useState(1)
+  const [exportBusy, setExportBusy] = useState(false)
+  const [importBusy, setImportBusy] = useState(false)
   const debouncedSearch = useDebounce(search, 400)
 
   const params = useMemo(
@@ -26,6 +35,18 @@ export default function LeadsPage() {
       ...(followUp ? { followUp } : {}),
     }),
     [page, sort, debouncedSearch, source, status, priority, followUp]
+  )
+
+  const exportParams = useMemo(
+    () => ({
+      sort,
+      ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
+      ...(source ? { source } : {}),
+      ...(status ? { status } : {}),
+      ...(priority ? { priority } : {}),
+      ...(followUp ? { followUp } : {}),
+    }),
+    [sort, debouncedSearch, source, status, priority, followUp]
   )
 
   const { data, isLoading, isFetching, isError, error, refetch } = useLeadsPageData(params)
@@ -87,6 +108,54 @@ export default function LeadsPage() {
         onSortChange={(v) => {
           setSort(v)
           setPage(1)
+        }}
+        exportBusy={exportBusy}
+        importBusy={importBusy}
+        onDownloadTemplate={async () => {
+          try {
+            await downloadLeadsTemplate()
+            toast({ title: "Template downloaded", variant: "success" })
+          } catch (e) {
+            toast({ title: "Download failed", description: e.message, variant: "destructive" })
+          }
+        }}
+        onExportCsv={async () => {
+          setExportBusy(true)
+          try {
+            await downloadLeadsExport(exportParams)
+            toast({
+              title: "Export started",
+              description: "Check your downloads for the CSV file.",
+              variant: "success",
+            })
+          } catch (e) {
+            toast({ title: "Export failed", description: e.message, variant: "destructive" })
+          } finally {
+            setExportBusy(false)
+          }
+        }}
+        onImportFile={async (file) => {
+          setImportBusy(true)
+          try {
+            const result = await importLeadsCsv(file)
+            const skipped =
+              result.failed?.length > 0
+                ? ` Skipped rows: ${result.failed
+                    .slice(0, 5)
+                    .map((f) => `line ${f.row}: ${f.message}`)
+                    .join(" · ")}${result.failed.length > 5 ? " …" : ""}`
+                : ""
+            toast({
+              title: result.message || "Import complete",
+              description: `${result.created ?? 0} created.${skipped}`,
+              variant: result.failed?.length ? "default" : "success",
+            })
+            await refetch()
+          } catch (e) {
+            toast({ title: "Import failed", description: e.message, variant: "destructive" })
+          } finally {
+            setImportBusy(false)
+          }
         }}
       />
       <LeadsTableSection

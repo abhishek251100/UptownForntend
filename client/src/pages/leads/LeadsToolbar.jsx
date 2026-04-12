@@ -1,4 +1,6 @@
+import { useRef } from "react"
 import { Link } from "react-router-dom"
+import { Download, FileUp, FileDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -19,7 +21,14 @@ export function LeadsToolbar({
   onFollowUpChange,
   sort,
   onSortChange,
+  onDownloadTemplate,
+  onExportCsv,
+  onImportFile,
+  exportBusy,
+  importBusy,
 }) {
+  const fileRef = useRef(null)
+
   return (
     <div className="space-y-3 rounded-xl border border-[#0F2040]/10 bg-white p-4 shadow-sm">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
@@ -104,7 +113,7 @@ export function LeadsToolbar({
             <option value="week">Next 7 days</option>
           </select>
         </div>
-        <div className="flex gap-2 lg:col-span-12 lg:justify-end">
+        <div className="flex flex-col gap-2 lg:col-span-12 lg:flex-row lg:flex-wrap lg:items-end lg:justify-end">
           <div className="min-w-0 flex-1 space-y-1.5 lg:max-w-xs lg:flex-initial">
             <Label htmlFor="sort" className="text-xs">
               Sort
@@ -123,7 +132,50 @@ export function LeadsToolbar({
               <option value="budget_asc">Budget low → high</option>
             </select>
           </div>
-          <div className="flex items-end">
+          <div className="flex flex-wrap items-end gap-2">
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                e.target.value = ""
+                if (f) onImportFile?.(f)
+              }}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-9 border-[#0F2040]/15 text-[#0F2040]"
+              onClick={() => onDownloadTemplate?.()}
+            >
+              <FileDown className="mr-1.5 size-3.5" />
+              CSV template
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-9 border-[#0F2040]/15 text-[#0F2040]"
+              disabled={exportBusy}
+              onClick={() => onExportCsv?.()}
+            >
+              <Download className="mr-1.5 size-3.5" />
+              Export CSV
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-9 border-[#0F2040]/15 text-[#0F2040]"
+              disabled={importBusy}
+              onClick={() => fileRef.current?.click()}
+            >
+              <FileUp className="mr-1.5 size-3.5" />
+              Import CSV
+            </Button>
             <Button asChild size="sm" className="h-9 shrink-0">
               <Link to="/app/leads/new">Add lead</Link>
             </Button>

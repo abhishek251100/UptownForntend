@@ -1,71 +1,12 @@
 import { prisma } from "../lib/prisma.js"
 import { logger } from "../utils/logger.js"
-
-function sortOrder(sort) {
-  switch (sort) {
-    case "date_asc":
-      return { createdAt: "asc" }
-    case "budget_asc":
-      return { budget: "asc" }
-    case "budget_desc":
-      return { budget: "desc" }
-    case "followup_asc":
-      return [{ followUpAt: "asc" }, { createdAt: "desc" }]
-    case "followup_desc":
-      return [{ followUpAt: "desc" }, { createdAt: "desc" }]
-    case "date_desc":
-    default:
-      return { createdAt: "desc" }
-  }
-}
-
-function startOfLocalDay() {
-  const n = new Date()
-  return new Date(n.getFullYear(), n.getMonth(), n.getDate())
-}
-
-function addDays(d, days) {
-  const x = new Date(d)
-  x.setDate(x.getDate() + days)
-  return x
-}
+import { buildLeadsWhere, sortOrder } from "../utils/leadQuery.js"
 
 export async function getLeads(req, res) {
   try {
-    const { search, source, status, sort, page, limit, priority, followUp } = req.query
+    const { sort, page, limit } = req.query
     const skip = (page - 1) * limit
-    const todayStart = startOfLocalDay()
-    const todayEnd = addDays(todayStart, 1)
-    const weekEnd = addDays(todayEnd, 7)
-
-    let followUpAtFilter = {}
-    if (followUp === "overdue") {
-      followUpAtFilter = { followUpAt: { lt: todayStart, not: null } }
-    } else if (followUp === "today") {
-      followUpAtFilter = { followUpAt: { gte: todayStart, lt: todayEnd } }
-    } else if (followUp === "week") {
-      followUpAtFilter = { followUpAt: { gte: todayEnd, lt: weekEnd } }
-    }
-
-    const statusFilter = status
-      ? { status }
-      : followUp
-        ? { status: { not: "CLOSED" } }
-        : {}
-
-    const where = {
-      isDeleted: false,
-      ...(source && { source }),
-      ...statusFilter,
-      ...(priority && { priority }),
-      ...followUpAtFilter,
-      ...(search && {
-        OR: [
-          { name: { contains: search, mode: "insensitive" } },
-          { phone: { contains: search } },
-        ],
-      }),
-    }
+    const where = buildLeadsWhere(req.query)
     const orderBy = sortOrder(sort)
     const [items, total] = await prisma.$transaction([
       prisma.lead.findMany({

@@ -8,6 +8,12 @@ import {
   addNote,
   updateStatus,
 } from "../controllers/leadController.js"
+import {
+  exportLeadsCsv,
+  getExportTemplate,
+  importLeadsCsv,
+  importLeadsUpload,
+} from "../controllers/leadCsvController.js"
 import { validate } from "../middleware/validate.js"
 import {
   createLeadSchema,
@@ -15,10 +21,15 @@ import {
   addNoteSchema,
   updateStatusSchema,
   listLeadsQuerySchema,
+  exportLeadsQuerySchema,
   idParamSchema,
 } from "../validators/leadSchemas.js"
 
 const router = Router()
+
+router.get("/export/template", getExportTemplate)
+router.get("/export", validate(exportLeadsQuerySchema, "query"), exportLeadsCsv)
+router.post("/import", importLeadsUpload, importLeadsCsv)
 
 router.get("/", validate(listLeadsQuerySchema, "query"), getLeads)
 router.post("/", validate(createLeadSchema), createLead)

@@ -82,8 +82,51 @@ export const listLeadsQuerySchema = Joi.object({
   followUp: Joi.string().valid("overdue", "today", "week").optional(),
 })
 
+/** Same filters as list; used for CSV export (no pagination). */
+export const exportLeadsQuerySchema = Joi.object({
+  search: Joi.string().trim().allow("").optional(),
+  source: Joi.string().valid(...sources).optional(),
+  status: Joi.string().valid(...statuses).optional(),
+  sort: Joi.string()
+    .valid(
+      "date_asc",
+      "date_desc",
+      "budget_asc",
+      "budget_desc",
+      "followup_asc",
+      "followup_desc"
+    )
+    .optional(),
+  priority: Joi.string().valid(...priorities).optional(),
+  followUp: Joi.string().valid("overdue", "today", "week").optional(),
+})
+
 export const idParamSchema = Joi.object({
   id: Joi.string().uuid().required(),
+})
+
+/**
+ * One CSV row after phone/budget coercion.
+ * Empty optional enums fall back to NEW / NORMAL in the importer.
+ */
+export const csvImportRowSchema = Joi.object({
+  name: Joi.string().trim().min(1).max(200).required(),
+  phone: Joi.string()
+    .pattern(/^\d{10}$/)
+    .required()
+    .messages({ "string.pattern.base": "Phone must be exactly 10 digits" }),
+  email: Joi.string().trim().email().required(),
+  budget: Joi.number().positive().required(),
+  location: Joi.string().trim().min(1).max(500).required(),
+  propertyType: Joi.string()
+    .valid(...propertyTypes)
+    .required(),
+  source: Joi.string()
+    .valid(...sources)
+    .required(),
+  status: Joi.string().valid(...statuses).allow("").optional(),
+  priority: Joi.string().valid(...priorities).allow("").optional(),
+  followUpAt: Joi.any().optional(),
 })
 
 /** Public landing / Vercel ingest — source is always WEBSITE server-side */

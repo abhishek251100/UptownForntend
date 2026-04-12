@@ -1,118 +1,117 @@
 # UpTown Lead CRM
 
-Real-estate lead CRM: **Express + Prisma + Neon** API and **React (Vite)** UI (aligned with [uptownspaces.in](https://www.uptownspaces.in/)).
+How to run it on your computer after you unzip.
+
+You need **Node.js** installed (get it from nodejs.org — the LTS version is fine). That also gives you `npm`.
+
+You need a **database connection string** someone gives you, or your own from Neon (neon.tech) — it looks like a long `postgresql://...` URL. That goes in `server/.env` as `DATABASE_URL`.
 
 ---
 
-## Quick start (two commands)
+## Windows
 
-Do this **from the `lead-crm` folder** (the one that contains this `README.md`).
+1. Unzip the project.
 
-1. **Install everything once**
+2. Open **VS Code** → **File → Open Folder** → choose the folder **`lead-crm`** (the one that has this README and a file named `package.json`).
 
-   ```bash
-   npm install
+3. Open the terminal: **Terminal → New Terminal** (or press Ctrl + ` ).
+
+4. If the prompt is not already inside `lead-crm`, move there, for example:
+   ```bat
+   cd C:\Users\YourName\Downloads\lead-crm
+   ```
+   (Use your real path.)
+
+5. Create the env files from the examples:
+   ```bat
+   copy server\.env.example server\.env
+   copy client\.env.example client\.env
    ```
 
-   That installs the root app plus **server** and **client** (npm workspaces).
+6. Open **`server\.env`** in VS Code. Paste your real database URL next to `DATABASE_URL=`. Save.
 
-2. **Start API + website together**
+7. **`client\.env`** should already point at the local API. If it’s empty, make sure it has:
+   ```
+   VITE_API_URL=http://localhost:4000/api
+   ```
 
-   ```bash
+8. Install and start:
+   ```bat
+   npm install
    npm run dev
    ```
 
-   Same thing as:
+9. When it’s running, open a browser:
+   - **Site:** http://localhost:5173  
+   - **CRM:** http://localhost:5173/app  
 
+10. To stop: click the terminal and press **Ctrl+C**.
+
+---
+
+## Mac
+
+1. Unzip the project.
+
+2. Open **VS Code** → **File → Open Folder** → choose **`lead-crm`**.
+
+3. Open the terminal: **Terminal → New Terminal** (or Ctrl + ` ).
+
+4. If you’re not already in `lead-crm`:
    ```bash
-   npm run all
+   cd ~/Downloads/lead-crm
+   ```
+   (Change the path if you put the folder somewhere else.)
+
+5. Create the env files:
+   ```bash
+   cp server/.env.example server/.env
+   cp client/.env.example client/.env
    ```
 
-   - **API:** [http://localhost:4000](http://localhost:4000) (health: `/api/health`)
-   - **Browser:** [http://localhost:5173](http://localhost:5173) — landing at `/`, CRM at `/app`
+6. Edit **`server/.env`** and put your real `DATABASE_URL` in. Save.
 
-`npm run dev` runs **`prisma generate`** and **`prisma migrate deploy`** before starting the servers, so the client and database stay in sync.
+7. Check **`client/.env`** has:
+   ```
+   VITE_API_URL=http://localhost:4000/api
+   ```
 
-### Env files (so it “just works”)
+8. Install and start:
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-Keep these next to the code (they are gitignored; your zip can still include them for your team):
+9. In the browser:
+   - **Site:** http://localhost:5173  
+   - **CRM:** http://localhost:5173/app  
 
-| File | Purpose |
-|------|--------|
-| `server/.env` | Must include **`DATABASE_URL`** (Neon pooled URL is fine; add `pgbouncer=true&connection_limit=1` if you use that). Optional: `PORT=4000`, `JWT_SECRET`. |
-| `client/.env` | **`VITE_API_URL=http://localhost:4000/api`** (same machine as above). |
+10. Stop with **Ctrl+C** in the terminal.
 
-If those two files are already filled in, **you do not need any other setup** for local dev.
+---
 
-### Only if `.env` is missing
+## Optional: fill the CRM with sample leads
+
+With the app **not** running (or use a second terminal), from `lead-crm`:
 
 ```bash
-copy server\.env.example server\.env
-copy client\.env.example client\.env
+npm run db:seed
 ```
 
-Then paste your real `DATABASE_URL` and save. Client default already points at `http://localhost:4000/api`.
+Refresh the CRM page. Run it again anytime; it clears the old sample leads that use the demo email pattern and inserts fresh ones.
 
 ---
 
-## Requirements
+## If it breaks
 
-- **Node.js 18+** and **npm**
-- A **PostgreSQL** database (e.g. [Neon](https://neon.tech) free tier)
+- **“Cannot find package.json”** — you’re in the wrong folder. `cd` into `lead-crm`.
 
----
+- **Errors about `DATABASE_URL` or database** — the URL in `server/.env` is missing, wrong, or the machine can’t reach the internet database.
 
-## Useful extra commands
+- **“Port in use”** — something else is using port 4000 or 5173. Close that program or restart the computer and try again.
 
-| Command | What it does |
-|---------|----------------|
-| `npm run db:deploy` | Apply DB migrations only (also runs at start of `npm run dev`) |
-| `npm run dev -w lead-crm-server` | API only |
-| `npm run dev -w lead-crm-client` | Vite only |
-| `npm run build -w lead-crm-client` | Production build of the React app |
-| `npm run prisma:studio -w lead-crm-server` | Open Prisma Studio |
-
----
-
-## Project layout
-
-| Path | Role |
-|------|------|
-| `server/` | Express API, Prisma, Joi, Winston |
-| `client/` | React 18, Vite, Tailwind, React Query, RHF, Zod, Recharts |
-| `api/public/leads.js` | Vercel serverless handler for the public landing form |
-
-**Routes:** `/` = public landing, `/app` = CRM.
-
----
-
-## API (short reference)
-
-| Method | Path | Notes |
-|--------|------|--------|
-| GET | `/api/health` | OK check |
-| GET | `/api/dashboard` | Stats + follow-up / urgent counts |
-| GET | `/api/leads` | List (search, filters, sort, pagination) |
-| POST | `/api/leads` | Create |
-| GET/PATCH/DELETE | `/api/leads/:id` | Read / update / soft delete |
-| POST | `/api/leads/:id/notes` | Add note |
-| PATCH | `/api/leads/:id/status` | Status + log |
-| POST | `/api/public/leads` | Landing ingest (`source` = WEBSITE) |
-
----
-
-## Deploy on Vercel (landing + serverless ingest)
-
-Root for the Vercel project is **`lead-crm`**. Set **`DATABASE_URL`** in Vercel. The full CRM still expects the **Express** API for `/api/leads` etc. unless you add more serverless routes.
-
----
-
-## Security
-
-Do not commit real `.env` files to a public repo. Rotate DB passwords if they leak.
-
----
-
-## Windows: Prisma `EPERM` on generate
-
-Stop `npm run dev`, then run `npm run prisma:generate -w lead-crm-server`.
+- **Windows: Prisma / `EPERM` when generating** — stop `npm run dev`, then run:
+  ```bash
+  npm run prisma:generate -w lead-crm-server
+  ```
+  Then `npm run dev` again.
