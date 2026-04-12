@@ -1,0 +1,80 @@
+// Neon: use the pooled URL and append ?pgbouncer=true&connection_limit=1 (and sslmode=require as provided).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PropertyType {
+  BHK1
+  BHK2
+  BHK3
+  BHK4
+  PLOT
+  VILLA
+  COMMERCIAL
+}
+
+enum LeadSource {
+  FACEBOOK
+  GOOGLE
+  INSTAGRAM
+  REFERRAL
+  WALKIN
+  WEBSITE
+  OTHER
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  SITE_VISIT
+  CLOSED
+}
+
+enum LeadPriority {
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model Lead {
+  id           String        @id @default(uuid())
+  name         String
+  phone        String
+  email        String
+  budget       Float
+  location     String
+  propertyType PropertyType
+  source       LeadSource
+  status       LeadStatus    @default(NEW)
+  priority     LeadPriority  @default(NORMAL)
+  followUpAt   DateTime?
+  isDeleted    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  notes        Note[]
+  statusLogs   StatusLog[]
+}
+
+model Note {
+  id        String   @id @default(uuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  content   String   @db.Text
+  createdBy String   @default("system")
+  createdAt DateTime @default(now())
+}
+
+model StatusLog {
+  id         String     @id @default(uuid())
+  leadId     String
+  lead       Lead       @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  fromStatus LeadStatus
+  toStatus   LeadStatus
+  changedAt  DateTime   @default(now())
+  changedBy  String     @default("system")
+}
