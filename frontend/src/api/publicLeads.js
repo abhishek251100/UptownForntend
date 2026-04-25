@@ -1,8 +1,9 @@
 /**
- * Landing ingest: same path locally (Vite proxy → Express) and on Vercel (serverless api/public/leads).
+ * Landing ingest calls backend API directly in production.
  */
 export async function submitPublicLead(payload) {
-  const res = await fetch("/api/public/leads", {
+  const base = (import.meta.env.VITE_API_URL || "http://localhost:4000/api").replace(/\/$/, "")
+  const res = await fetch(`${base}/public/leads`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),

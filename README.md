@@ -4,7 +4,7 @@ How to run it on your computer after you unzip.
 
 You need **Node.js** installed (get it from nodejs.org — the LTS version is fine). That also gives you `npm`.
 
-You need a **database connection string** someone gives you, or your own from Neon (neon.tech) — it looks like a long `postgresql://...` URL. That goes in `server/.env` as `DATABASE_URL`.
+You need a **database connection string** someone gives you, or your own from Neon (neon.tech) — it looks like a long `postgresql://...` URL. That goes in `backend/.env` as `DATABASE_URL`.
 
 ---
 
@@ -24,13 +24,13 @@ You need a **database connection string** someone gives you, or your own from Ne
 
 5. Create the env files from the examples:
    ```bat
-   copy server\.env.example server\.env
-   copy client\.env.example client\.env
+   copy backend\\.env.example backend\\.env
+   copy frontend\\.env.example frontend\\.env
    ```
 
-6. Open **`server\.env`** in VS Code. Paste your real database URL next to `DATABASE_URL=`. Save.
+6. Open **`backend\\.env`** in VS Code. Paste your real database URL next to `DATABASE_URL=`. Save.
 
-7. **`client\.env`** should already point at the local API. If it’s empty, make sure it has:
+7. **`frontend\\.env`** should already point at the local API. If it’s empty, make sure it has:
    ```
    VITE_API_URL=http://localhost:4000/api
    ```
@@ -65,13 +65,13 @@ You need a **database connection string** someone gives you, or your own from Ne
 
 5. Create the env files:
    ```bash
-   cp server/.env.example server/.env
-   cp client/.env.example client/.env
+   cp backend/.env.example backend/.env
+   cp frontend/.env.example frontend/.env
    ```
 
-6. Edit **`server/.env`** and put your real `DATABASE_URL` in. Save.
+6. Edit **`backend/.env`** and put your real `DATABASE_URL` in. Save.
 
-7. Check **`client/.env`** has:
+7. Check **`frontend/.env`** has:
    ```
    VITE_API_URL=http://localhost:4000/api
    ```
@@ -106,7 +106,7 @@ Refresh the CRM page. Run it again anytime; it clears the old sample leads that 
 
 - **“Cannot find package.json”** — you’re in the wrong folder. `cd` into `lead-crm`.
 
-- **Errors about `DATABASE_URL` or database** — the URL in `server/.env` is missing, wrong, or the machine can’t reach the internet database.
+- **Errors about `DATABASE_URL` or database** — the URL in `backend/.env` is missing, wrong, or the machine can’t reach the internet database.
 
 - **“Port in use”** — something else is using port 4000 or 5173. Close that program or restart the computer and try again.
 
@@ -115,3 +115,4 @@ Refresh the CRM page. Run it again anytime; it clears the old sample leads that 
   npm run prisma:generate -w lead-crm-server
   ```
   Then `npm run dev` again.
+

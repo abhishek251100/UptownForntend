@@ -6,10 +6,8 @@ import leadsRouter from "./routes/leads.js"
 import dashboardRouter from "./routes/dashboard.js"
 import publicRouter from "./routes/public.js"
 import { errorHandler } from "./middleware/errorHandler.js"
-import { logger } from "./utils/logger.js"
 
 const app = express()
-const PORT = Number(process.env.PORT) || 4000
 
 app.use(
   cors({
@@ -29,6 +27,4 @@ app.use("/api/dashboard", dashboardRouter)
 
 app.use(errorHandler)
 
-app.listen(PORT, () => {
-  logger.info(`Lead CRM API listening on port ${PORT}`)
-})
+export default app
